@@ -1,0 +1,158 @@
+
+newbie = False
+miner = False
+professional = False
+king = False
+
+score = 0
+playing = False
+game_over = False
+start_pos = world(0, 0, 0)
+
+
+def build_arena():
+    blocks.fill(
+        AIR,
+        positions.add(start_pos, pos(1, 0, 1)),
+        positions.add(start_pos, pos(40, 4, 40)),
+        FillOperation.REPLACE
+    )
+
+    blocks.fill(
+        STONE_BRICKS,
+        positions.add(start_pos, pos(1, -1, 1)),
+        positions.add(start_pos, pos(40, -1, 40)),
+        FillOperation.REPLACE
+    )
+
+
+def spawn_gold():
+    x = randint(1, 40)
+    z = randint(1, 40)
+    blocks.place(
+        GOLD_BLOCK,
+        positions.add(start_pos, pos(x, 0, z))
+    )
+
+
+def spawn_diamond():
+    x = randint(1, 40)
+    z = randint(1, 40)
+    blocks.place(
+        DIAMOND_BLOCK,
+        positions.add(start_pos, pos(x, 0, z))
+    )
+
+
+def spawn_coal():
+    x = randint(1, 40)
+    z = randint(1, 40)
+    blocks.place(
+        COAL_BLOCK,
+        positions.add(start_pos, pos(x, 0, z))
+    )
+
+
+def on_start():
+    global score, playing, start_pos
+    global newbie, miner, professional, king
+    global game_over
+
+    if playing:
+        player.say("Гра вже триває!")
+        return
+
+    score = 0
+    newbie = False
+    miner = False
+    professional = False
+    king = False
+    game_over = False
+
+    start_pos = player.position()
+
+    build_arena()
+
+    for i in range(20):
+        spawn_gold()
+
+    for i in range(10):
+        spawn_diamond()
+
+    for i in range(5):
+        spawn_coal()
+
+    playing = True
+
+    player.say("ГРА ПОЧАЛАСЯ!")
+
+    loops.pause(60000)
+
+    if playing:
+        playing = False
+        game_over = True
+        player.say("ЧАС ВИЙШОВ!")
+        player.say("Ти накопав " + str(score))
+
+
+player.on_chat("start", on_start)
+
+
+def on_gold_broken():
+    global score
+
+    if playing:
+        score += 1
+        player.say("Я накопав " + str(score))
+        end()
+
+
+def on_diamond_broken():
+    global score
+
+    if playing:
+        score += 5
+        player.say("Я накопав " + str(score))
+        end()
+
+
+def on_coal_broken():
+    global score
+
+    if playing:
+        score -= 2
+        player.say("Я накопав " + str(score))
+        end()
+
+
+def end():
+    global score, playing, game_over
+    global newbie, miner, professional, king
+
+    if score >= 100:
+        if not game_over:
+            player.say("ТИ ПЕРЕМІГ!!!")
+            player.say("Ти набрав 100 очок!")
+            playing = False
+            game_over = True
+
+    elif score >= 60 and not king:
+        king = True
+        player.say("Король шахти! 👑")
+
+    elif score >= 50 and not professional:
+        professional = True
+        player.say("Професіонал! ⭐")
+
+    elif score >= 30 and not miner:
+        miner = True
+        player.say("Шахтар! ⛏")
+
+    elif score >= 15 and not newbie:
+        newbie = True
+        player.say("Новачок! 🥉")
+
+
+blocks.on_block_broken(GOLD_BLOCK, on_gold_broken)
+blocks.on_block_broken(DIAMOND_BLOCK, on_diamond_broken)
+blocks.on_block_broken(COAL_BLOCK, on_coal_broken)
