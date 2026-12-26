@@ -1,0 +1,38 @@
+
+mode = "rainbow"
+
+colors = [
+    RED_WOOL, ORANGE_WOOL, YELLOW_WOOL,
+    GREEN_WOOL, LIGHT_BLUE_WOOL, BLUE_WOOL,
+    PURPLE_WOOL, PINK_WOOL
+]
+
+
+def on_walk():
+    if mode == "rainbow":
+        for x in range(-1, 2):
+            color = colors[randint(0, len(colors) - 1)]
+            blocks.place(color, positions.add(player.position(), pos(x, -1, 0)))
+
+    elif mode == "gold":
+        for x in range(-1, 2):
+            blocks.place(
+                GOLD_BLOCK,
+                positions.add(player.position(), pos(x, -1, 0))
+            )
+
+
+def on_rainbow():
+    global mode
+    mode = "rainbow"
+
+
+
+def on_gold():
+    global mode
+    mode = "gold"
+
+
+player.on_travelled(WALK, on_walk)
+player.on_chat("walk", on_rainbow)
+player.on_chat("gold", on_gold)
